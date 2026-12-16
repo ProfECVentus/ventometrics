@@ -1,0 +1,44 @@
+# Changelog
+
+Format after [Keep a Changelog](https://keepachangelog.com), versions after
+[Semantic Versioning](https://semver.org).
+
+## [0.1.0] - 2026-12-16
+
+### Added
+- First public version: modules `direction`, `distribution`, `shear`, `density`,
+  `turbulence`, `timeseries`, `ppm`, `binning` and `synthetic`.
+- Test suite with reference, property based (hypothesis), input type and doctests.
+- `mcp`: long term correlation with OLS, orthogonal regression, variance ratio, speed ratio,
+  speed sort and multiple regression, with averaging, minimum coverage, per sector and veer.
+- `frequency_table` (speed x direction) and `weibull_by_sector`.
+- `resample`: `min_coverage` and a dict of statistics per column. `momm`.
+- `ti_by_sector`, `ti_month_hour`.
+- `roughness_length`, `extrapolate_log`, `shear_by_sector`, `shear_by_time_of_day`.
+- `sensors`: `sector_ratio`, `selective_average`, `in_shadow`.
+- `corrections`: `recalibrate`, `apply_linear`, `offset_direction`, all for selectable periods.
+- `in_sector`, `sector_statistics`, `basic_stats`.
+- `offset_timestamps`, `merge_by_period`.
+- `temperature_at_height`, `density_at_height`, lapse rate in `pressure_at_height`.
+- `powercurve`: power performance after IEC 61400-12-1 (2005, 2017, 2022).
+- `anemometer`: cup anemometer uncertainty and in-situ comparison (IEC 61400-50-1).
+- `sitecal`: site calibration (IEC 61400-12-3, Annex C of IEC 61400-12-1 2005 and 2017).
+- `site`: measurement sector and terrain assessment (IEC 61400-12-5).
+- `filters`: serial filtering with record counts.
+- Documentation website (MkDocs) with guides and the function reference, published on GitHub Pages.
+
+### Changed
+- Python 3.14 is tested in CI and listed as supported.
+- `calibration_drift` caps the post calibration component at 0.2 m/s by default, as in
+  IEC 61400-50-1:2022, 11.3.3 (`cap=None` gives the uncut value). New `postcal_verdict`
+  reports the uncut drift and whether it exceeds 0.2 m/s.
+- `sitecal.correction_matrix` uses `n_min=3` by default (criterion b of IEC 61400-12-3).
+  Pass `n_min=1` to keep every cell with data.
+- Docstrings and the power performance guide state that the shear exponent comes from side
+  mounted anemometers of the same mounting type, never from the top mounted one.
+- scipy is no longer a dependency. The Weibull fits use an own bisection (WAsP), a Newton
+  iteration for the maximum likelihood equation (MLE) and `math.gamma`. scipy stays in the
+  `dev` extra as the independent reference in the tests.
+- `availability` counts the first and the last period against their full length, so a
+  partly measured month shows its real coverage. It labels periods like `resample`.
+- `combine_by_direction` moved to `sensors` (still importable from `timeseries`).

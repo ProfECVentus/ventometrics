@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 4 * * 1"   # every Monday: catches breakage from new numpy/pandas/scipy releases
+
+jobs:
+  test:
+    name: Python ${{ matrix.python-version }} (${{ matrix.deps }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+        deps: ["latest"]
+        include:
+          - python-version: "3.10"
+            deps: "oldest"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install (latest versions)
+        if: matrix.deps == 'latest'
+        run: uv sync --extra dev --upgrade
+      - name: Install (oldest supported versions, ignores uv.lock)
+        if: matrix.deps == 'oldest'
+        run: |
+          uv venv
+          uv pip install --resolution lowest-direct -e ".[dev]"
+      - if: matrix.deps == 'latest'
+        run: uv run ruff check .
+      - if: matrix.deps == 'latest'
+        run: uv run ruff format --check .
+      - if: matrix.deps == 'latest'
+        run: uv run pytest -q
+      - if: matrix.deps == 'oldest'
+        run: .venv/bin/pytest -q
+
+  wheel:
+    name: Build and test the installed wheel
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.12"
+      - run: uv build
+      - name: Check metadata for PyPI
+        run: uvx twine check --strict dist/*
+      - name: Check that the wheel works with numpy and pandas only
+        run: |
+          uv venv /tmp/wheeltest
+          uv pip install --python /tmp/wheeltest dist/*.whl
+          cd /tmp && /tmp/wheeltest/bin/python -c "import sys, ventometrics as vm; vm.weibull_fit([3.0, 5.0, 6.0, 8.0], method='mle'); assert 'scipy' not in sys.modules"
+      - name: Run the tests against the wheel, not the source folder
+        run: |
+          uv pip install --python /tmp/wheeltest pytest hypothesis scipy
+          cp -r tests /tmp/wheeltest-tests
+          cd /tmp && /tmp/wheeltest/bin/python -m pytest -q -p no:cacheprovider -o addopts="" /tmp/wheeltest-tests
+
+  docs:
+    name: Build the documentation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.12"
+      - run: uv sync --extra docs
+      - run: uv run mkdocs build --strict

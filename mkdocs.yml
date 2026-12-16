@@ -1,0 +1,91 @@
+site_name: ventometrics
+site_description: Statistics for wind measurement time series and power performance after IEC 61400-12-1
+site_url: https://profecventus.github.io/ventometrics/
+repo_url: https://github.com/ProfECVentus/ventometrics
+repo_name: ProfECVentus/ventometrics
+edit_uri: edit/main/docs/
+
+theme:
+  name: material
+  features:
+    - navigation.sections
+    - navigation.top
+    - content.code.copy
+    - search.suggest
+  palette:
+    - scheme: default
+      toggle:
+        icon: material/weather-night
+        name: Dark mode
+    - scheme: slate
+      toggle:
+        icon: material/weather-sunny
+        name: Light mode
+
+nav:
+  - Home: index.md
+  - Getting started: getting-started.md
+  - Guides:
+      - Data treatment: guide/data-treatment.md
+      - Wind climate: guide/wind-climate.md
+      - Long term correlation: guide/long-term.md
+      - Power performance (IEC 61400-12-1): guide/power-performance.md
+      - Site, obstacles and terrain: guide/site.md
+  - Reference:
+      - Overview: reference/index.md
+      - direction: reference/direction.md
+      - distribution: reference/distribution.md
+      - shear: reference/shear.md
+      - density: reference/density.md
+      - turbulence: reference/turbulence.md
+      - timeseries: reference/timeseries.md
+      - sensors: reference/sensors.md
+      - corrections: reference/corrections.md
+      - mcp: reference/mcp.md
+      - summary: reference/summary.md
+      - filters: reference/filters.md
+      - powercurve: reference/powercurve.md
+      - anemometer: reference/anemometer.md
+      - sitecal: reference/sitecal.md
+      - site: reference/site.md
+      - ppm: reference/ppm.md
+      - binning: reference/binning.md
+      - synthetic: reference/synthetic.md
+  - Changelog: changelog.md
+
+plugins:
+  - search
+  - mkdocstrings:
+      handlers:
+        python:
+          paths: [src]
+          options:
+            docstring_style: google
+            docstring_options:
+              warn_unknown_params: false
+              warn_missing_types: false
+            show_source: false
+            show_root_heading: false
+            show_root_toc_entry: false
+            show_root_full_path: false
+            members_order: source
+            separate_signature: true
+            show_signature_annotations: true
+            filters: ["!^_"]
+            heading_level: 2
+
+markdown_extensions:
+  - admonition
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.highlight
+  - pymdownx.superfences
+  - pymdownx.snippets:
+      base_path: [.]
+      check_paths: true
+  - pymdownx.arithmatex:
+      generic: true
+
+extra_javascript:
+  - https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js

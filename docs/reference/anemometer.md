@@ -1,0 +1,3 @@
+# anemometer
+
+::: ventometrics.anemometer

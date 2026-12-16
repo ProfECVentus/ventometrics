@@ -1,0 +1,3 @@
+# powercurve
+
+::: ventometrics.powercurve
