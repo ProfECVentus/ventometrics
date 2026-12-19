@@ -14,6 +14,9 @@ Format after [Keep a Changelog](https://keepachangelog.com), versions after
   full-scale range against the -25 % to +125 % guide, exceedance of the range limits from the
   10 minute max and min) and the power uncertainty components E.14 to E.16 and E.5.5, with
   current transformer limits over the load after IEC 61869-2.
+- `ppm.check_rews_heights`: measurement heights against IEC 61400-12-1, 7.2.8. REWS docstrings
+  with clause and equation references (9.1.3.2, Annex Q) and tests against Table 3 of the
+  standard.
 - `budget`: complete uncertainty budget after IEC 61400-12-1 Table D.1 and Table E.2 (2017 and
   2022). Every component per bin with category, symbol, unit, sensitivity, bin correlation,
   contribution, status and reason. Refuses to run while a component that applies has neither a
