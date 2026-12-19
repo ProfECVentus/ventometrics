@@ -23,8 +23,9 @@ The core is the same in all editions. Where they differ, an argument selects the
 | Site calibration | direction only ratios | ratios with shear, regression | IEC 61400-12-3 |
 | Obstacles and neighbouring turbines | Annex A | Annex A | IEC 61400-12-5 |
 | Terrain assessment | pass your limits | pass your limits | IEC 61400-12-5 Table 5 built in |
+| Turbulence normalisation | not in the standard | Annex M, `u_M,tinorm` in `u_M` (E.60) | Annex M, `u_M,Tinorm` directly in (E.7) |
 
-Not covered yet: turbulence normalisation (Annex M), remote sensing (IEC 61400-50-2 and
+Not covered yet: remote sensing (IEC 61400-50-2 and
 50-3), nacelle anemometry (IEC 61400-12-2), interpolation of incomplete bins.
 
 ## Example data
@@ -185,6 +186,34 @@ comps = {
 }
 u_aep = pc.aep_uncertainty(curve["v"], 8.0, curve["s_p"], comps, correlation="components")
 u_aep["total"] / aep.loc[8, "aep_measured"]  # relative uncertainty at 8 m/s
+```
+
+## Turbulence normalisation (Annex M)
+
+`vm.tinorm` normalises the power to a reference turbulence intensity (10 % unless agreed
+otherwise, 9.1.6). It builds the zero turbulence power curve from the records (M.3), then
+moves every record with Equation (M.2). Pass the density normalised wind speed for active
+power control, the normalised power for stall regulation. Use the data before any shear
+correction (M.3) and bin the normalised power against the final wind speed (M.4).
+
+```python
+from ventometrics import tinorm
+
+rec["ti"] = rng.uniform(0.05, 0.20, n)  # measured sigma / v of the hub height anemometer
+area = np.pi * 45.0**2
+zero = tinorm.zero_ti_power_curve(rec["vn"], rec["p"], rec["ti"], area=area, rho_ref=RHO_0)
+zero.converged, zero.iterations, round(zero.cp_max, 3)
+rec["p_ti"] = tinorm.normalise_turbulence(rec["vn"], rec["p"], rec["ti"], 0.10, curve=zero)
+```
+
+Its uncertainty per bin (E.11.4): the difference between the curves with and without
+normalisation divided by the square root of 3. Without normalisation use
+`normalised=False`, which compares the curves at 5 % and 15 % (M.5). In Ed. 3 the result goes
+into the bin uncertainty as a power; in Ed. 2 it is part of the method term `u_M`.
+
+```python
+u_ti = tinorm.tinorm_uncertainty(rec["vn"], rec["p"], rec["ti"], area=area, rho_ref=RHO_0, curve=zero)
+u_ti[["bin_centre", "p_a", "p_b", "u_tinorm"]].head()
 ```
 
 ## Anemometer uncertainty and in-situ comparison (IEC 61400-50-1)
