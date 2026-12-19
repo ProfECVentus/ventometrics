@@ -10,6 +10,11 @@ Format after [Keep a Changelog](https://keepachangelog.com), versions after
   zero turbulence power curve (M.3), simulated 10 minute power (M.1), normalisation to a
   reference turbulence intensity (M.2), uncertainty with and without normalisation (E.11.4,
   M.5).
+- `sitecal.kfold_uncertainty`: category A uncertainty of the site calibration by k-fold cross
+  validation (IEC 61400-12-3:2022, 10.1.1, 10.1.2), for ratios, ratios per shear bin and
+  regressions, optionally per direction bin.
+- `sitecal.cumulative_self_consistency` and `sitecal.convergence_check` (IEC 61400-12-3:2022, 11.1).
+- `sitecal.shear_exponent_pair(..., mounting=...)` refuses a top mounted anemometer.
 
 ## [0.1.0] - 2026-12-16
 
