@@ -18,6 +18,7 @@ from the docstrings in the source code, so they always match the installed versi
 | [summary](summary.md) | Overview statistics |
 | [filters](filters.md) | Serial filtering with counts |
 | [powercurve](powercurve.md) | IEC 61400-12-1: bins, database, AEP, sensitivities, uncertainty |
+| [powermeas](powermeas.md) | IEC 61400-12-1 7.1: equipment classes, range, exceedance, power uncertainty |
 | [budget](budget.md) | IEC 61400-12-1 Table D.1 / E.2: complete uncertainty budget with reasons |
 | [anemometer](anemometer.md) | IEC 61400-50-1: anemometer uncertainty, in-situ comparison |
 | [sitecal](sitecal.md) | IEC 61400-12-3: site calibration |

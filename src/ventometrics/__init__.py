@@ -20,6 +20,8 @@ Modules:
         AEP, sensitivity coefficients, uncertainty incl. shear and veer method terms.
     budget: Complete uncertainty budget per bin and component (IEC 61400-12-1 Table D.1,
         Table E.2), with reasons for components that do not apply.
+    powermeas: Power measurement equipment, range and exceedance checks (IEC 61400-12-1, 7.1),
+        power uncertainty components (E.14 to E.16, E.5.5).
     tinorm: Turbulence normalisation of power curve data and its uncertainty
         (IEC 61400-12-1 Annex M, E.11.4).
     anemometer: Cup anemometer uncertainty and in-situ comparison (IEC 61400-50-1).
@@ -44,6 +46,7 @@ from . import (
     filters,
     mcp,
     powercurve,
+    powermeas,
     ppm,
     sensors,
     shear,
@@ -98,6 +101,7 @@ __all__ = [
     "sitecal",
     "site",
     "powercurve",
+    "powermeas",
     "filters",
     "anemometer",
     "binning",
