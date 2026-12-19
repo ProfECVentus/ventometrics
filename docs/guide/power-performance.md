@@ -254,6 +254,22 @@ These go into the budget as `u_P_CT`, `u_P_VT`, `u_P_PT` and `u_dP`. The limits 
 than 0,5 in `pm.CT_RATIO_ERROR` come from IEC 61869-2, which IEC 61400-12-1 does not quote; check
 them against the standard.
 
+## Rotor equivalent wind speed (9.1.3.2)
+
+`ppm.check_rews_heights` checks the heights against 7.2.8 (at least three over the rotor, hub
+height ± 1 %, one in the lower and one in the upper third). `ppm.rews_weights` gives the segment
+weights `A_i / A` of Equations (6) to (8), `ppm.rotor_equivalent_wind_speed` the REWS of
+Equation (5), with wind veer of Equation (Q.1).
+
+```python
+from ventometrics import ppm
+
+heights = [116, 100, 80, 60, 40]  # Table 3 of the standard: H = 80 m, D = 100 m
+ppm.check_rews_heights(heights, hub_height=80, diameter=100)["ok"]
+w = ppm.rews_weights(heights, hub_height=80, diameter=100)
+ppm.rotor_equivalent_wind_speed(np.array([[11.46, 10.43, 9.24, 7.81, 6.05]]), w)  # 9.38 m/s
+```
+
 ## Complete uncertainty budget (Table D.1)
 
 For a report the combination above is not enough: Table D.1 lists the components that shall be
