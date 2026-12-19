@@ -67,14 +67,17 @@ with `pc.normalise_power` instead. Pressure measured below hub height can be mov
 RHO_0 = 1.16
 rec["rho"] = vm.air_density(rec["temp"], rec["pressure"], rec["rh"])
 rec["vn"] = vm.ppm.normalise_to_density(rec["v"], rec["rho"], RHO_0)
-rec["alpha"] = vm.sitecal.shear_exponent_pair(rec["v_side_up"], rec["v_side_low"], 78.0, 40.0)
+rec["alpha"] = vm.sitecal.shear_exponent_pair(
+    rec["v_side_up"], rec["v_side_low"], 78.0, 40.0, mounting=("side", "side")
+)
 ```
 
 The shear exponent comes from the **side mounted** anemometers, not from the top mounted
 hub height anemometer. Top and side mounted cups see different mast and boom distortion, and
 mixing them puts that difference into the exponent, and from there into the shear bins of
 the site calibration and the shear uncertainty. The code cannot tell which anemometer a
-column comes from, so this choice stays with the user.
+column comes from. Pass `mounting`: with `("top", "side")` or `("top", "top")` the function
+stops with an error instead of returning a wrong exponent.
 
 ## 2. Method of bins and database
 
@@ -272,3 +275,17 @@ v_turbine = sitecal.apply_correction(factors, sc["v_ref"], sc["wd"], sc["alpha"]
 
 `sitecal.regression_by_direction` gives the regression method (slope and offset per
 direction bin) instead.
+
+**Quality checks.** The category A uncertainty comes from a k-fold cross validation
+(10.1.1, Equations 5 to 7): the records are split by time into 10 folds, each fold is
+predicted with the correction from the other nine. The convergence check (11.1) follows the
+cumulative average of the self-consistency parameter per direction bin. Both expect the
+records in time order.
+
+```python
+kf = sitecal.kfold_uncertainty(sc["v_ref"], sc["v_tur"], sc["wd"], sc["alpha"])
+kf.s_sc, kf.folds[["n", "f", "d_std", "s"]]
+conv = sitecal.convergence_check(factors, sc["v_ref"], sc["v_tur"], sc["wd"], sc["alpha"])
+conv[["hours", "max_deviation", "converged"]]
+curve = sitecal.cumulative_self_consistency(factors, sc["v_ref"], sc["v_tur"], sc["wd"], sc["alpha"])
+```
