@@ -219,6 +219,83 @@ u_ti = tinorm.tinorm_uncertainty(rec["vn"], rec["p"], rec["ti"], area=area, rho_
 u_ti[["bin_centre", "p_a", "p_b", "u_tinorm"]].head()
 ```
 
+## Complete uncertainty budget (Table D.1)
+
+For a report the combination above is not enough: Table D.1 lists the components that shall be
+in the analysis, and a zero needs a justification (E.14). `vm.budget.uncertainty_budget` goes
+through all components of Table E.2 for every bin. Components that the set-up decides (no remote
+sensing device, no REWS, no cold climate and so on) get their reason automatically. Every other
+component needs a value or a reason in `not_applicable`; a forgotten one stops the function with
+a list of what is missing. `Rel(x)` is a fraction of the bin wind speed or power.
+
+```python
+from ventometrics import budget as bd
+
+values = {
+    "u_P_CT": bd.Rel(0.0035 / np.sqrt(3)),  # class 0.2S, kW
+    "u_P_VT": bd.Rel(0.0025 / np.sqrt(3)),
+    "u_P_PT": 0.003 * 2000 / np.sqrt(3),
+    "u_dP": 0.0,
+    "u_VS_precal": u_cal,
+    "u_VS_postcal": 0.0,
+    "u_VS_class": u_class,
+    "u_VS_mnt": bd.Rel(0.005),
+    "u_VS_lgt": bd.Rel(0.001),  # top mounted with finial
+    "u_dVS": 0.0,
+    "u_VT_terrain": bd.Rel(0.02),
+    "u_AD_method": u_ad,
+    "u_T_cal": 0.1,
+    "u_T_shield": 0.4,
+    "u_T_mnt": 0.1,
+    "u_dT": 0.0,
+    "u_B_cal": 0.3,
+    "u_B_mnt": 0.0,
+    "u_dB": 0.0,
+    "u_RH_cal": 3.0,
+    "u_RH_mnt": 0.0,
+    "u_dRH": 0.0,
+    "u_M_shear": pc.method_uncertainty(f_shear, v),
+    "u_M_veer": pc.method_uncertainty(f_veer, v),
+    "u_M_sfx": bd.Rel(0.0),
+    "u_M_tinorm": u_ti["u_tinorm"].reindex(curve.index).fillna(0).to_numpy(),
+    "u_WV_cal": 1.0,
+    "u_WV_nm": 1.0,
+    "u_WV_bo": 0.5,
+    "u_WV_oe": 0.0,
+    "u_WV_mda": 0.0,
+    "u_dWV": 0.0,
+}
+reasons = {"u_M_upflow": "flat terrain, upflow below 2 deg measured"}
+cfg = bd.BudgetConfig(edition=2022, wind_speed="cup", site_calibration=False)
+res = bd.uncertainty_budget(
+    curve,
+    values,
+    c_v=c_v,
+    c_t=air["c_t"],
+    c_b=air["c_b"],
+    c_rh=air["c_rh"],
+    config=cfg,
+    not_applicable=reasons,
+)
+res.table.query("bin == @curve.index[5]")[["symbol", "u", "c", "contribution", "status", "reason"]]
+res.summary[["u_P", "u_V", "u_M", "u_M_tinorm", "type_a", "type_b", "combined"]].head()
+```
+
+A value of zero is fine where the component is part of the set-up but negligible (here the data
+acquisition); `not_applicable` is for components that do not apply at all. Both appear in the
+table.
+
+Edition differences that the function takes care of:
+
+- `u_M,Tinorm`: Ed. 3 adds it directly as a power (E.56, E.57). Ed. 2 has it in `u_M` (E.60),
+  which is multiplied by `c_V`. Here it is divided by `c_V` first, so the contribution is the same.
+- `s_sc`: Ed. 3 inside `u_VT` (E.45, after IEC 61400-12-3 COR1), so fully correlated in the AEP.
+  Ed. 2 has it in `u_VT` (E.52) and again in (E.7); it is counted once, as category A of (E.7).
+- Wind direction components are combined in `u_WD` (degrees) and reported, not in the power.
+
+For the AEP build the budget again with the backward `c_V` and pass `bd.aep_inputs(res)` to
+`pc.aep_uncertainty(..., correlation="components")` (E.58).
+
 ## Anemometer uncertainty and in-situ comparison (IEC 61400-50-1)
 
 Calibration uncertainty from a wind tunnel certificate (expanded values, k = 2), interpolated

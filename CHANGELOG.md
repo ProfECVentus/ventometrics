@@ -10,6 +10,11 @@ Format after [Keep a Changelog](https://keepachangelog.com), versions after
   zero turbulence power curve (M.3), simulated 10 minute power (M.1), normalisation to a
   reference turbulence intensity (M.2), uncertainty with and without normalisation (E.11.4,
   M.5).
+- `budget`: complete uncertainty budget after IEC 61400-12-1 Table D.1 and Table E.2 (2017 and
+  2022). Every component per bin with category, symbol, unit, sensitivity, bin correlation,
+  contribution, status and reason. Refuses to run while a component that applies has neither a
+  value nor a reason (E.14). Combination after E.25 to E.57 (Ed. 3) and E.7 (Ed. 2),
+  `aep_inputs` for `powercurve.aep_uncertainty` (E.58).
 - `sitecal.kfold_uncertainty`: category A uncertainty of the site calibration by k-fold cross
   validation (IEC 61400-12-3:2022, 10.1.1, 10.1.2), for ratios, ratios per shear bin and
   regressions, optionally per direction bin.

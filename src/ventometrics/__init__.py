@@ -18,6 +18,8 @@ Modules:
     summary: Overview statistics per column.
     powercurve: Power performance after IEC 61400-12-1 (2005, 2017, 2022): bins, database,
         AEP, sensitivity coefficients, uncertainty incl. shear and veer method terms.
+    budget: Complete uncertainty budget per bin and component (IEC 61400-12-1 Table D.1,
+        Table E.2), with reasons for components that do not apply.
     tinorm: Turbulence normalisation of power curve data and its uncertainty
         (IEC 61400-12-1 Annex M, E.11.4).
     anemometer: Cup anemometer uncertainty and in-situ comparison (IEC 61400-50-1).
@@ -34,6 +36,7 @@ from importlib.metadata import PackageNotFoundError, version
 from . import (
     anemometer,
     binning,
+    budget,
     corrections,
     density,
     direction,
@@ -98,6 +101,7 @@ __all__ = [
     "filters",
     "anemometer",
     "binning",
+    "budget",
     "corrections",
     "density",
     "direction",
