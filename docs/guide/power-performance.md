@@ -219,6 +219,41 @@ u_ti = tinorm.tinorm_uncertainty(rec["vn"], rec["p"], rec["ti"], area=area, rho_
 u_ti[["bin_centre", "p_a", "p_b", "u_tinorm"]].head()
 ```
 
+## Power measurement (7.1)
+
+Clause 7.1 asks for transformers and power transducer of class 0,5 or better, a range that
+covers all instantaneous peaks (guide: -25 % to +125 % of rated power for megawatt-size active
+control turbines) and a periodic check that the limits were never reached. `vm.powermeas`
+documents all three and gives the power components for the budget.
+
+```python
+from ventometrics import powermeas as pm
+
+pm.check_equipment(ct_class="0.2S", transducer_class=0.2, vt_class=0.2)
+pm.check_range(range_min=-500, range_max=2500, p_rated=2000)
+
+# 10 minute max and min of the power channel, not the means
+p_max = rec["p"] + rng.uniform(20, 150, n)
+p_min = rec["p"] - rng.uniform(20, 150, n)
+rc = pm.range_exceedance(p_max, p_min, -500, 2500)
+rc.ok, rc.n_exceeded, rc.headroom_max
+```
+
+Power components per bin (E.14 to E.16, E.5.5), here with the class 0,2S limits over the load
+instead of the flat 0,75 % of E.14:
+
+```python
+p_bin = curve["p"].to_numpy()
+u_ct = pm.u_current_transformers(p_bin, pm.ct_limit("0.2S", p_bin / 2000))
+u_vt = pm.u_voltage_transformers(p_bin, 0.2)
+u_pt = pm.u_power_transducer(2500, class_percent=0.2)
+u_dp = pm.u_daq_power(3000)
+```
+
+These go into the budget as `u_P_CT`, `u_P_VT`, `u_P_PT` and `u_dP`. The limits of classes other
+than 0,5 in `pm.CT_RATIO_ERROR` come from IEC 61869-2, which IEC 61400-12-1 does not quote; check
+them against the standard.
+
 ## Complete uncertainty budget (Table D.1)
 
 For a report the combination above is not enough: Table D.1 lists the components that shall be

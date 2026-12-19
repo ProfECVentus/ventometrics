@@ -10,6 +10,10 @@ Format after [Keep a Changelog](https://keepachangelog.com), versions after
   zero turbulence power curve (M.3), simulated 10 minute power (M.1), normalisation to a
   reference turbulence intensity (M.2), uncertainty with and without normalisation (E.11.4,
   M.5).
+- `powermeas`: checks of the power measurement after IEC 61400-12-1, 7.1 (accuracy classes,
+  full-scale range against the -25 % to +125 % guide, exceedance of the range limits from the
+  10 minute max and min) and the power uncertainty components E.14 to E.16 and E.5.5, with
+  current transformer limits over the load after IEC 61869-2.
 - `budget`: complete uncertainty budget after IEC 61400-12-1 Table D.1 and Table E.2 (2017 and
   2022). Every component per bin with category, symbol, unit, sensitivity, bin correlation,
   contribution, status and reason. Refuses to run while a component that applies has neither a
