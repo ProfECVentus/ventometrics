@@ -18,6 +18,8 @@ Modules:
     summary: Overview statistics per column.
     powercurve: Power performance after IEC 61400-12-1 (2005, 2017, 2022): bins, database,
         AEP, sensitivity coefficients, uncertainty incl. shear and veer method terms.
+    tinorm: Turbulence normalisation of power curve data and its uncertainty
+        (IEC 61400-12-1 Annex M, E.11.4).
     anemometer: Cup anemometer uncertainty and in-situ comparison (IEC 61400-50-1).
     sitecal: Site calibration (IEC 61400-12-3, Annex C of IEC 61400-12-1 2005 / 2017).
     site: Measurement sector from turbines and obstacles, terrain assessment (IEC 61400-12-5).
@@ -47,6 +49,7 @@ from . import (
     summary,
     synthetic,
     timeseries,
+    tinorm,
     turbulence,
 )
 from .corrections import apply_linear, offset_direction, recalibrate
@@ -106,6 +109,7 @@ __all__ = [
     "summary",
     "synthetic",
     "timeseries",
+    "tinorm",
     "turbulence",
     "WeibullFit",
     "air_density",

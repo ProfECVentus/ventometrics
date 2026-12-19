@@ -45,6 +45,7 @@ nav:
       - summary: reference/summary.md
       - filters: reference/filters.md
       - powercurve: reference/powercurve.md
+      - tinorm: reference/tinorm.md
       - anemometer: reference/anemometer.md
       - sitecal: reference/sitecal.md
       - site: reference/site.md
