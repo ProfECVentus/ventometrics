@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "ventometrics"
-version = "0.1.0"
+version = "0.2.0"
 description = "Statistics for wind measurement time series: Weibull, shear, direction, air density, turbulence, power curves."
 readme = "README.md"
 license = "MIT"
