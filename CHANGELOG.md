@@ -5,6 +5,8 @@ Format after [Keep a Changelog](https://keepachangelog.com), versions after
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-21
+
 ### Added
 - `tinorm`: turbulence normalisation after IEC 61400-12-1 Annex M (2017 and 2022): initial and
   zero turbulence power curve (M.3), simulated 10 minute power (M.1), normalisation to a
