@@ -39,6 +39,7 @@ nav:
       - density: reference/density.md
       - turbulence: reference/turbulence.md
       - timeseries: reference/timeseries.md
+      - clock: reference/clock.md
       - sensors: reference/sensors.md
       - corrections: reference/corrections.md
       - mcp: reference/mcp.md

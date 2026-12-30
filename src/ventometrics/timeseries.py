@@ -23,6 +23,7 @@ __all__ = [
     "month_hour_table",
     "regularise",
     "find_gaps",
+    "flag_periods",
     "align",
     "offset_timestamps",
     "merge_by_period",
@@ -218,6 +219,29 @@ def find_gaps(data, freq=None, min_length: int = 1) -> pd.DataFrame:
         if len(g) >= min_length
     ]
     return pd.DataFrame(rows, columns=["start", "end", "n_missing", "duration"])
+
+
+def flag_periods(flag: pd.Series, max_gap="10min") -> pd.DataFrame:
+    """List the periods in which a flag is set, for the documentation of a data filter.
+
+    Args:
+        flag: Boolean Series with a DatetimeIndex in time order.
+        max_gap: Marked records further apart than this start a new period.
+
+    Returns:
+        DataFrame with the columns ``start``, ``end`` (first and last marked timestamp) and
+        ``records``.
+
+    Example:
+        >>> idx = pd.date_range("2025-01-01", periods=6, freq="10min")
+        >>> flag_periods(pd.Series([True, True, False, False, True, False], index=idx))["records"].tolist()
+        [2, 1]
+    """
+    require_datetime_index(flag)
+    t = flag.index[flag.astype("boolean").fillna(False).to_numpy(dtype=bool)].to_series()
+    block = (t.diff() > pd.Timedelta(max_gap)).cumsum()
+    rows = [{"start": g.iloc[0], "end": g.iloc[-1], "records": len(g)} for _, g in t.groupby(block)]
+    return pd.DataFrame(rows, columns=["start", "end", "records"])
 
 
 def align(*objs):

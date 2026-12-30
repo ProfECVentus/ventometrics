@@ -65,6 +65,38 @@ Other time tools:
 - `vm.merge_by_period(a, b, "1h")`: Bring two data sets of different resolution onto one
   period, each with its own statistic and minimum coverage.
 
+## Logger clock jumps
+
+A logger that synchronises with a wrong time server can jump by a whole hour. Joined with a
+second logger, wind speed and power then belong to different hours. Many loggers store the size
+of their **last adjustment**. A negative value means that the clock was set back and the
+following records need a positive shift. A positive value means that the clock was set right
+again, so these records are correct.
+
+```python
+import numpy as np
+from ventometrics import clock
+
+rng = np.random.default_rng(4)
+true_time = pd.date_range("2025-01-01", periods=1000, freq="10min")
+wind = pd.Series(8 + rng.normal(0, 1, 1000), index=true_time)
+power = 200 * wind + rng.normal(0, 50, 1000)  # second logger with a correct clock
+
+adjustment = np.zeros(1000)  # ms, as stored by the first logger
+adjustment[300:450] = -3.6e6  # set back by one hour
+adjustment[450:500] = 3.6e6  # set right again
+stamps = true_time + pd.to_timedelta(np.where(adjustment < 0, -1, 0), unit="h")
+logged = pd.Series(wind.to_numpy(), index=stamps)
+
+shift = clock.shift_from_difference(pd.Series(adjustment))
+print(clock.shift_correlation(logged.iloc[300:450], power))  # highest at +1 h: these need the shift
+print(clock.shift_correlation(logged.iloc[450:500], power))  # highest at 0 h: these are right
+corrected = clock.shift_clock(logged, shift)
+```
+
+Always run the check for the corrected and for the other records. `vm.flag_periods(flag)` lists
+the corrected periods for the report.
+
 ## Corrections for selected periods
 
 The correction functions return a corrected copy. With `periods` they act only on part of
@@ -103,6 +135,44 @@ direction instead.
 ```python
 ws_combined = vm.selective_average(df["ws_n"], df["ws_s"], df["wd"], boom_dir_1=0.0, boom_dir_2=180.0)
 ```
+
+## Marking faulty records
+
+These rules return a boolean Series, True where a record looks wrong. Nothing is deleted.
+
+```python
+from ventometrics import filters
+
+frozen = filters.constant_values(df["ws_n"], min_records=6)
+outlier = filters.spikes(df["ws_n"], window=13, min_deviation=8.0)
+print(vm.flag_periods(frozen | outlier))
+```
+
+`filters.icing` needs temperature, relative humidity and the mean and standard deviation of the
+cup anemometers. An event starts with a standstill in cold and humid air and extends over the
+neighbouring records in which two anemometers deviate or the shear is inverted.
+
+```python
+winter = pd.DataFrame(
+    {"temp": -1.0, "rh": 98.0, "a": 7.0, "a_sd": 0.7, "b": 7.0, "b_sd": 0.7, "low": 6.0},
+    index=pd.date_range("2025-01-10", periods=100, freq="10min"),
+)
+winter.loc[winter.index[40:50], ["a", "a_sd"]] = 0.0  # iced and standing still
+winter.loc[winter.index[50:55], "a"] = 5.5  # thawing, too slow
+ice = filters.icing(
+    winter,
+    temperature="temp",
+    humidity="rh",
+    anemometers=[("a", "a_sd"), ("b", "b_sd")],
+    pairs=[("a", "b")],
+    shear_pair=("a", "low"),
+    max_gap="10min",
+)
+print(vm.flag_periods(ice))
+```
+
+The limits are a convention, no standard prescribes them. Compare the events with the time
+series of your site.
 
 ## Filtering with a count per step
 

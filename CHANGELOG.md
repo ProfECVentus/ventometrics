@@ -5,6 +5,18 @@ Format after [Keep a Changelog](https://keepachangelog.com), versions after
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-30
+
+### Added
+- `clock`: logger clock jumps. `shift_from_difference` turns the clock difference stored by a
+  logger into a time shift per record, `shift_clock` applies it and handles colliding
+  timestamps, `shift_correlation` checks the result against a second logger or finds an unknown
+  offset between two loggers.
+- `filters.icing`: icing of cup anemometers from standstill, deviation of a pair and inverted
+  shear, extended over the neighbouring suspicious records.
+- `filters.constant_values` and `filters.spikes`: signals that do not change, single outliers.
+- `timeseries.flag_periods`: list of the periods in which a flag is set.
+
 ## [0.2.0] - 2026-12-21
 
 ### Added
