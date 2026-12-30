@@ -31,6 +31,7 @@ Results are plain pandas objects and can be passed on to any other tool.
 | `density` | Air density after IEC 61400-12-1 incl. humidity, temperature, pressure and density at other heights with a lapse rate |
 | `turbulence` | Turbulence intensity per speed bin, per sector (incl. representative TI at 15 m/s) and as month x hour table |
 | `timeseries` | Resampling incl. direction statistics, per column statistics and minimum coverage, availability, mean of monthly means, diurnal and month x hour profiles, gaps, time shifts, merging of data sets with different resolution |
+| `clock` | Logger clock jumps: shift from the stored difference, correction, check against a second logger |
 | `sensors` | Sector ratio of two anemometers (mast shadow), selective average of two booms, choice by direction |
 | `corrections` | Recalibration of anemometers, linear corrections, direction offsets, each for selectable time periods |
 | `mcp` | Long term correlation: OLS, orthogonal regression, variance ratio, speed ratio, speed sort, multiple regression, with averaging, minimum coverage, per sector and with veer |
@@ -40,7 +41,7 @@ Results are plain pandas objects and can be passed on to any other tool.
 | `anemometer` | Cup anemometer uncertainty (class, certificate, pre/post calibration drift) and in-situ comparison of IEC 61400-50-1 (binning options 1 and 2, gamma, sigma, delta, verdict) |
 | `sitecal` | Site calibration after IEC 61400-12-3 and Annex C of IEC 61400-12-1 2005/2017: correction factors per direction and shear bin or per direction only, regression method, completeness, self consistency, change in correction |
 | `site` | Measurement sector from neighbouring turbines and obstacles, obstacle relevance, terrain assessment (IEC 61400-12-5) |
-| `filters` | Serial filtering with the number of rejected records per step |
+| `filters` | Serial filtering with the number of rejected records per step, icing, constant values, spikes |
 | `binning` | Bin index and centred bin edges |
 | `synthetic` | Weibull wind speed and von Mises direction series for tests and teaching |
 

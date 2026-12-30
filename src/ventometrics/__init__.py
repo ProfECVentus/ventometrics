@@ -12,6 +12,8 @@ Modules:
     timeseries: Resampling with minimum coverage, availability, mean of monthly means,
         profiles, gaps, time shifts, merging of data sets.
     sensors: Sector ratio (mast shadow), selective average of two anemometers.
+    clock: Logger clock jumps: shift from the stored difference, correction, check against a
+        second logger.
     corrections: Recalibration, linear corrections, direction offsets, for selected periods.
     mcp: Long term correlation (OLS, orthogonal, variance ratio, speed ratio, speed sort,
         multiple regression), per sector.
@@ -27,7 +29,7 @@ Modules:
     anemometer: Cup anemometer uncertainty and in-situ comparison (IEC 61400-50-1).
     sitecal: Site calibration (IEC 61400-12-3, Annex C of IEC 61400-12-1 2005 / 2017).
     site: Measurement sector from turbines and obstacles, terrain assessment (IEC 61400-12-5).
-    filters: Serial filtering with record counts per step.
+    filters: Serial filtering with record counts per step, icing, constant values, spikes.
     ppm: Rotor equivalent wind speed, density normalisation, method of bins.
     binning: Bin indices and edges.
     synthetic: Synthetic wind speed and direction series.
@@ -39,6 +41,7 @@ from . import (
     anemometer,
     binning,
     budget,
+    clock,
     corrections,
     density,
     direction,
@@ -84,6 +87,7 @@ from .timeseries import (
     availability,
     diurnal_profile,
     find_gaps,
+    flag_periods,
     merge_by_period,
     momm,
     month_hour_table,
@@ -106,6 +110,7 @@ __all__ = [
     "anemometer",
     "binning",
     "budget",
+    "clock",
     "corrections",
     "density",
     "direction",
@@ -130,6 +135,7 @@ __all__ = [
     "extrapolate",
     "extrapolate_log",
     "find_gaps",
+    "flag_periods",
     "frequency_table",
     "in_sector",
     "mean_direction",

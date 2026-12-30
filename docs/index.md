@@ -18,7 +18,7 @@ Nothing else.
 
 | Area | Modules | Guide |
 |---|---|---|
-| Clean and prepare data: resampling with minimum coverage, gaps, time shifts, recalibration, direction offsets, two booms, filtering | `timeseries`, `corrections`, `sensors`, `filters`, `summary` | [Data treatment](guide/data-treatment.md) |
+| Clean and prepare data: resampling with minimum coverage, gaps, time shifts, logger clock jumps, recalibration, direction offsets, two booms, filtering, icing | `timeseries`, `clock`, `corrections`, `sensors`, `filters`, `summary` | [Data treatment](guide/data-treatment.md) |
 | Describe the wind climate: direction statistics, Weibull, frequency table, shear, turbulence, air density | `direction`, `distribution`, `shear`, `turbulence`, `density` | [Wind climate](guide/wind-climate.md) |
 | Long term correlation (MCP) | `mcp` | [Long term correlation](guide/long-term.md) |
 | Power curve, AEP and uncertainty after IEC 61400-12-1 (2005, 2017, 2022), anemometer uncertainty and in-situ comparison (IEC 61400-50-1), site calibration (IEC 61400-12-3) | `powercurve`, `anemometer`, `sitecal`, `ppm` | [Power performance](guide/power-performance.md) |
